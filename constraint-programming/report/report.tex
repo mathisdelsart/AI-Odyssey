@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage{marvosym}
+\usepackage{hyperref}
+
+\assignment{4}
+\group{...}
+\students{..........}{..........}
+
+\begin{document}
+
+\maketitle
+
+\section{Constraint Programming (7 pts)}
+
+\begin{enumerate}
+\item Identify the goal of each set of constraints in \texttt{sudoku.py}. You can help yourself by looking 
+at \url{https://www.pycsp.org/documentation/constraints/} to find the definition of the different constraints. \textbf{(1 pt)}
+\end{enumerate}
+
+\begin{answers}[4cm]
+
+\footnotesize{The first three constraints are \textbf{\textit{'AllDifferent'}} constraints on \textbf{expressions}. This means that the expressions taken by the variables must all be different. The last one are constraints between two expressions taken by two variables.
+
+\textbf{Constraint $\#$1}: Ensure that all numbers in a \textbf{row} are \textbf{different} and \textbf{unique}. This constraint is applied to the ninth rows of the grid.
+
+\textbf{Constraint $\#$2}: Ensure that all numbers in a \textbf{column} are \textbf{different} and \textbf{unique}. This constraint is applied to the ninth columns of the grid.
+
+\textbf{Constraint $\#$3}: Ensure that all numbers in a \textbf{3x3 subgrid} are \textbf{different} and \textbf{unique}. This constraint is applied to the ninth subgrid of the grid.
+
+\textbf{Constraint $\#$4}: Ensure that all \textbf{initially placed numbers} on the grid remain the \textbf{same}.}
+
+\end{answers}
+
+
+
+\begin{enumerate}
+	\setcounter{enumi}{1}
+	\item Find at least \textbf{two different sets of variables} to model the N-amazon problem.
+	For each, describe the variables that you will use to model the N-amazon problem. 
+	For each variable, describe what they represent \textbf{in one sentence}. Give their domains.
+	If you use arrays of variables, you can give one explanation for the array as a whole (and not for each of its elements), 
+	and you need to give its dimensions.
+	Choose the most appropriate set of variables. Justify your choice. \textbf{(2 pt)}
+
+\end{enumerate}
+
+\begin{answers}[6cm]
+
+\footnotesize{
+The first choice is \textbf{\textit{Individual Variables (One for Each Cell)}}. In this case, the variables are $x_{i,j}$, where $i$ and $j$ represent the row and column indices respectively. $x_{i,j}$ represents whether an amazon is placed in cell $(i,j)$ of the chessboard. The domain is therefore $\{0, 1\}$, where 0 represents no amazon and 1 represents an amazon. There are thus $n^2$ variables (n = size of chessboard) with 2 possible values for each variable. There are therefore $2^{n^2}$ states as a result.
+
+The second choice is \textbf{\textit{Array Variables (One for Each Column)}}. The variables are $x_i$, where $i$ represents the column index. $x_i$ represents the row index where an amazon is placed in column $i$ of the chessboard. The domain is therefore $\{0, 1, 2, ..., n - 1\}$, where each value represents the row index of the amazon in that column. There are thus $n$ variables with $n$ possible values for each variable (n = size of chessboard). There are therefore $n^n$ states as a result.
+
+The \textbf{second model is superior for CSP} because it involves \textbf{fewer variables}, and the \textbf{domain} of each variable can be \textbf{easily reduced} compared to the first model. $2^{n^2}$ is \textbf{much worse than} $n^n$! This results in a \textbf{smaller search space}. Additionally, it allows for the definition of simpler and more effective constraints to ensure that each amazon is placed correctly and that there are no conflicts between the amazons. For instance, the constraint "only one amazon per row" can be easily expressed using the \textbf{AllDifferent} constraint on the array of variables (see next questions).
+}
+
+\end{answers}
+
+\begin{enumerate}
+	\setcounter{enumi}{2}
+	\item  Give the constraints that you will use to model the N-amazon problem.
+	For each constraint, also describe what it enforces.
+	Your model must take account of the already placed amazons. \textbf{(2 pt)}
+
+\end{enumerate}
+
+\begin{answers}[10cm]
+
+\small{The \textbf{\textit{first constraint}} \textbf{($\forall (i, j) \in$ placed\_amazons : $x[j] == i$)} ensures that the positions of the already placed amazons are respected in the final solution.\par
+The \textbf{\textit{second constraint}} \textbf{($\forall i \in \{0, 1, \dots, \text{{size}}-1\} : x[i] \neq -1$)} ensures that the total number of amazons placed on the chessboard is equal to the size of the chessboard. There must be exactly 'size' amazons placed. Here, -1 represents no amazon in the column.\par
+
+The \textbf{\textit{third constraint}} \textbf{(\textit{AllDifferent}}($x$)) ensures that there is only one amazon per row on the chessboard. This constraint guarantees that no row contains more than one amazon.\par
+
+The \textbf{\textit{fourth constraint}} is implicit in the problem modeling and therefore does not need to be explicitly stated in the CSP. It ensures that there is only one amazon per column.\par
+
+The \textbf{\textit{fifth constraint}} \textbf{($\forall i, j \in \{0, 1, \dots, \text{{size}}-1\} : i \neq j \Rightarrow |x[i] - x[j]| \neq |i - j|$)} checks that there is only one amazon on each diagonal of the chessboard. This constraint verifies that the absolute difference between the positions of the amazons on the horizontal axis is different from the absolute difference between their positions on the vertical axis.\par
+
+The \textbf{\textit{sixth}} and \textbf{\textit{seventh constraints}} ensure the validity of the 3x2 and 4x1 moves. This means that no amazon can be placed in a way that threatens another amazon on a movement of 3 squares horizontally (resp. vertically) and 2 squares vertically (resp. horizontally), or on a movement of 4 squares horizontally (resp. vertically) and 1 square vertically (resp. horizontally).
+
+These constraints are defined as follows:
+
+\textbf{($\forall i, j \in \{0, 1, \dots, \text{{size}}-1\} : |i - j| = 2 \Rightarrow |x[i] - x[j]| \neq 3$}
+
+\textbf{($\forall i, j \in \{0, 1, \dots, \text{{size}}-1\} : |i - j| = 3 \Rightarrow |x[i] - x[j]| \neq 2$}
+
+\textbf{($\forall i, j \in \{0, 1, \dots, \text{{size}}-1\} : |i - j| = 1 \Rightarrow |x[i] - x[j]| \neq 4$}
+
+\textbf{($\forall i, j \in \{0, 1, \dots, \text{{size}}-1\} : |i - j| = 4 \Rightarrow |x[i] - x[j]| \neq 1$}
+
+You can review the submitted code on Inginious to see the Python implementation.
+}
+
+\end{answers}
+
+\begin{enumerate}
+	\setcounter{enumi}{3}
+	\item Modify the \texttt{amazons\_cp.py} file to implement your model.
+	Be careful to have the right format for your solution. 
+	Your program will be evaluated on 10 instances of which 5 are hidden. 
+	We expect you to solve all the instances.
+	An unsatisfiable instance is considered as solved if the solver returns \textit{"UNSAT"}. \textbf{(2 pt)}
+\end{enumerate}
+
+\section{Propositional Logic (8 pts)}
+
+\begin{enumerate}
+	\item For each sentence, give its number of valid interpretations i.e., the number of times the sentence is true 
+	(considering for each sentence {\bf all the proposition variables} $A$, $B$, $C$ and $D$). \textbf{(1 pt)}
+\end{enumerate}
+
+\begin{answers}[4cm]
+I reached these conclusions through logical deduction and then confirmed them using a Python script. The script iterated through all possible interpretations (16 in this case, due to the 4 variables) and tallied the number of valid interpretations, yielding the same result. \\
+$\neg ( A \land B) \lor (\neg B \land C)$: 12
+
+$(\neg A \lor B) \Rightarrow C$: 10
+
+$( A \lor \neg B) \land (\neg B \Rightarrow \neg C) \land \neg (D \Rightarrow \neg A)$: 3
+\end{answers}
+
+\newpage
+\begin{enumerate}
+	\setcounter{enumi}{1}
+	\item Identify the goal of each set of clauses defined in \texttt{graph\_coloring.py}. \textbf{(1 pt)}
+\end{enumerate}
+
+\begin{answers}[4cm]
+\footnotesize
+{
+\textbf{Clauses 1}: This clause ensures that \textbf{a node is colored with at least one color}. It is \textbf{true if at least one color is assigned to the node}, which is represented by positive literals for each possible color. This clause is applied to each node, ensuring that \textbf{at least one (1, 2, 3, ...) color is chosen} for each node.
+
+\textbf{Clauses 2}: This clause \textbf{prevents a node from being colored with two different colors}. It is \textbf{true if at most one color is assigned to the node}, which is represented by negative literals for each pair of possible colors. This clause is applied to each node, ensuring that a node is assigned with \textbf{at most one color (0 or 1)}.
+
+\textbf{Clauses 3}: This clause ensures that \textbf{two adjacent nodes are not colored with the same color}. It is \textbf{true if the color assigned to the adjacent nodes is not the same}, which is represented by negative literals for each possible color between each adjacent nodes. This clause is applied to each edge and for each color, thus avoiding color conflicts between adjacent nodes.
+}
+
+\end{answers}
+
+\begin{enumerate}
+	\setcounter{enumi}{2}
+	\item Explain how you can express the N-amazons problem with propositional logic. For each sentence, give its meaning.
+	Your model must take account of the already placed amazons. \textbf{(2 pt)}
+\end{enumerate}
+
+\begin{answers}[10cm]
+\small{
+To model the problem using propositional logic, we define a set of clauses that represent the requirements for positioning the Amazons on a chessboard. Let introduce the following variables:
+\begin{itemize}
+    \item $X_{i,j}$ : A propositional variable that is \textit{True} if an Amazon is placed on the square (i, j) of the chessboard.
+    \item $D_{ijkl}$: A propositional variable that is \textit{True} if positions (i, j) and (k, l) are on the same (anti-)diagonal, where $(i \neq k)$ and $(|i - k| = |j - l|)$.
+    \item $K_{ijkl}$: A propositional variable that is \textit{True} if position (k, l) is reachable from (i, j) via one of the knight-like moves of the Amazon, specifically $((k = i \pm 3 \land l = j \pm 2) \lor (k = i \pm 2 \land l = j \pm 3) \lor (k = i \pm 4 \land l = j \pm 1) \lor (k = i \pm 1 \land l = j \pm 4))$.
+    \item $X_{ij}^0$: A propositional variable that is \textit{True} if an Amazon is placed at the position (i, j) on the initial chessboard.
+\end{itemize} 
+
+Now, the constraints can be expressed as follows:
+
+1. \textbf{At least one Amazon per row}: $\bigwedge_{i=0}^{N-1} (X_{i,0} \lor X_{i,1} \lor X_{i,2} \lor ... \lor X_{i,N-1})$
+
+2. \textbf{At least one Amazon per column}: $\bigwedge_{i=0}^{N-1} (X_{0,i} \lor X_{1,i} \lor X_{2,i} \lor ... \lor X_{N-1,i})$
+
+3. \textbf{At most one Amazon per row}: $\bigwedge_{i=0}^{N-1} \bigwedge_{j=0}^{N-1} \bigwedge_{k=j+1}^{N-1} \neg (X_{i,j} \land X_{i,k})$
+
+4. \textbf{At most one Amazon per column}: $\bigwedge_{i=0}^{N-1} \bigwedge_{j=0}^{N-1} \bigwedge_{k=j+1}^{N-1} \neg (X_{j,i} \land X_{k,i})$
+   
+5. \textbf{At most one Amazon per (anti-)diagonal}: $\bigwedge_{i=0}^{N-1} \bigwedge_{j=0}^{N-1} \bigwedge_{k=0}^{N-1} \bigwedge_{l=0}^{N-1} (D_{ijkl} \implies \neg (X_{i,j} \land X_{k,l}))$
+   
+6. \textbf{An Amazon initially positioned on the board has not been moved}: $\bigwedge\limits_{i=0}^{N-1} \bigwedge\limits_{j=0}^{N-1} (X_{ij}^0 \implies X_{i,j})$
+
+7. \textbf{An Amazon doesn't threaten another with knight-like moves}: \\ $\bigwedge_{i=0}^{N-1} \bigwedge_{j=0}^{N-1} \bigwedge_{k=0}^{N-1} \bigwedge_{l=0}^{N-1} (K_{ijkl} \implies \neg (X_{i,j} \land X_{k,l}))$
+}
+\end{answers}
+\newpage
+
+\begin{enumerate}
+	\setcounter{enumi}{3}
+	\item Translate your model into Conjunctive Normal Form (CNF). \textbf{(2 pt)}
+\end{enumerate}
+
+\begin{answers}[10cm]
+
+\tiny
+{
+This is all the clauses to define the N-amazons problem with propositional logic. n represents the size of the chessboard minus 1.
+\vspace{-0.4cm}
+\begin{align*}
+&1. \quad \bigwedge\limits_{(i, j) \in placed\_amazons} X_{ij} \\
+&2. \quad \Bigg( \bigwedge\limits_{i=0}^{n} \bigvee\limits_{j=0}^{n} (X_{ij}) \Bigg) \land \Bigg( \bigwedge\limits_{j=0}^{n} \bigvee\limits_{i=0}^{n} (X_{ij}) \Bigg) \\
+&3. \quad \Bigg( \bigwedge\limits_{i=0}^{n} \bigwedge\limits_{\substack{j=0 \\ k=0 \\ j \neq k}}^{n} (\neg X_{ij} \lor \neg X_{ik}) \Bigg) \land \Bigg( \bigwedge\limits_{j=0}^{n} \bigwedge\limits_{\substack{i=0 \\ k=0 \\ i \neq k}}^{n} (\neg X_{ij} \lor \neg X_{kj}) \Bigg) \\
+&4. \quad \Bigg( \bigwedge\limits_{i=n}^{0} \bigwedge\limits_{j=0}^{n-i} \bigwedge\limits_{k=j+1}^{n-i} (\neg X_{ij} \lor \neg X_{i+j,i+k}) \Bigg) \land \Bigg( \bigwedge\limits_{i=n}^{0} \bigwedge\limits_{j=0}^{i} \bigwedge\limits_{k=j+1}^{i} (\neg X_{ij} \lor \neg X_{i-j,i-k}) \Bigg) \\
+&5. \quad \Bigg( \bigwedge\limits_{j=1}^{n} \bigwedge\limits_{i=0}^{j} \bigwedge\limits_{k=i+1}^{j} (\neg X_{ij} \lor \neg X_{i+j,i-k}) \Bigg) \land \Bigg( \bigwedge\limits_{j=1}^{n} \bigwedge\limits_{i=0}^{j} \bigwedge\limits_{k=i+1}^{j} (\neg X_{ij} \lor \neg X_{i-j,i+k}) \Bigg) \\
+&6. \quad \bigwedge\limits_{i=0}^{n} \bigwedge\limits_{j=0}^{n} \Bigg(
+\Bigg( \bigwedge\limits_{\substack{i+3 \leq n \\ j+2 \leq n}} (\neg X_{ij} \lor \neg X_{i+3,j+2}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i+3 \leq n \\ j-2 \geq 0}} (\neg X_{ij} \lor \neg X_{i+3,j-2}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-3 \geq 0 \\ j+2 \leq n}} (\neg X_{ij} \lor \neg X_{i-3,j+2}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-3 \geq 0 \\ j-2 \geq 0}} (\neg X_{ij} \lor \neg X_{i-3,j-2}) \Bigg) \Bigg) \\
+&7. \quad \bigwedge\limits_{i=0}^{n} \bigwedge\limits_{j=0}^{n} \Bigg(
+\Bigg( \bigwedge\limits_{\substack{i+2 \leq n \\ j+3 \leq n}} (\neg X_{ij} \lor \neg X_{i+2,j+3}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i+2 \leq n \\ j-3 \geq 0}} (\neg X_{ij} \lor \neg X_{i+2,j-3}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-2 \geq 0 \\ j+3 \leq n}} (\neg X_{ij} \lor \neg X_{i-2,j+3}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-2 \geq 0 \\ j-3 \geq 0}} (\neg X_{ij} \lor \neg X_{i-2,j-3}) \Bigg) \Bigg) \\
+&8. \quad \bigwedge\limits_{i=0}^{n} \bigwedge\limits_{j=0}^{n} \Bigg(
+\Bigg( \bigwedge\limits_{\substack{i+4 \leq n \\ j+1 \leq n}} (\neg X_{ij} \lor \neg X_{i+4,j+1}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i+4 \leq n \\ j-1 \geq 0}} (\neg X_{ij} \lor \neg X_{i+4,j-1}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-4 \geq 0 \\ j+1 \leq n}} (\neg X_{ij} \lor \neg X_{i-4,j+1}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-4 \geq 0 \\ j-1 \geq 0}} (\neg X_{ij} \lor \neg X_{i-4,j-1}) \Bigg) \Bigg) \\
+&9. \quad \bigwedge\limits_{i=0}^{n} \bigwedge\limits_{j=0}^{n} \Bigg(
+\Bigg( \bigwedge\limits_{\substack{i+1 \leq n \\ j+4 \leq n}} (\neg X_{ij} \lor \neg X_{i+1,j+4}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i+1 \leq n \\ j-4 \geq 0}} (\neg X_{ij} \lor \neg X_{i+1,j-4}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-1 \geq 0 \\ j+4 \leq n}} (\neg X_{ij} \lor \neg X_{i-1,j+4}) \Bigg) \land
+\Bigg( \bigwedge\limits_{\substack{i-1 \geq 0 \\ j-4 \geq 0}} (\neg X_{ij} \lor \neg X_{i-1,j-4}) \Bigg) \Bigg) \\
+\end{align*}
+
+\vspace{-0.2cm}
+The CNF is defined as $Clause\_1 \land Clause\_2 \land Clause\_3 \land Clause\_4 \land ... \land Clause\_9$.
+}
+
+\end{answers}
+
+\begin{enumerate}
+	\setcounter{enumi}{4}
+	\item Modify the function {\tt get\_expression(size)} in \texttt{amazon\_sat.py} such that it outputs a list
+	of clauses modeling the n-amazons problem for the given input.
+	The file \texttt{amazons\_sat.py} is the \emph{only} file that you need to modify to solve this problem. 
+	Your program will be evaluated on 10 instances of which 5 are hidden. We expect you to solve all the instances.
+	An unsatisfiable instance is considered as solved if the solver returns \textit{"UNSAT"}. \textbf{(2 pt)}
+\end{enumerate}
+
+\end{document}
